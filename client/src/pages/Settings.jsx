@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from '../api/axios';
 import { toast } from 'react-toastify';
-import { FaUser, FaLock, FaCamera, FaSave, FaShieldAlt } from 'react-icons/fa';
+import { FaUser, FaLock, FaCamera, FaSave, FaShieldAlt, FaBell } from 'react-icons/fa';
 
 const Settings = () => {
     const { user } = useAuth();
@@ -20,6 +20,13 @@ const Settings = () => {
         taskStatus: user?.notificationPreferences?.email?.taskStatus ?? true,
         comments: user?.notificationPreferences?.email?.comments ?? true,
         deadlineReminder: user?.notificationPreferences?.email?.deadlineReminder ?? true
+    });
+
+    const [inAppPreferences, setInAppPreferences] = useState({
+        taskAssigned: user?.notificationPreferences?.inApp?.taskAssigned ?? true,
+        taskStatus: user?.notificationPreferences?.inApp?.taskStatus ?? true,
+        comments: user?.notificationPreferences?.inApp?.comments ?? true,
+        deadlineReminder: user?.notificationPreferences?.inApp?.deadlineReminder ?? true
     });
 
     const handleProfileUpdate = async (e) => {
@@ -64,18 +71,42 @@ const Settings = () => {
         try {
             const { data } = await axios.put('/auth/profile', {
                 notificationPreferences: {
-                    email: newPreferences
+                    email: newPreferences,
+                    inApp: inAppPreferences
                 }
             });
             // Update local storage user data
             const currentUser = JSON.parse(localStorage.getItem('user'));
             localStorage.setItem('user', JSON.stringify({ ...currentUser, ...data }));
-            toast.success('Preference updated');
+            toast.success('Email preference updated');
         } catch (error) {
             console.error('Failed to update preference', error);
             toast.error('Failed to update preference');
             // Revert state on error
             setEmailPreferences(emailPreferences);
+        }
+    };
+
+    const handleInAppPreferenceChange = async (key) => {
+        const newPreferences = { ...inAppPreferences, [key]: !inAppPreferences[key] };
+        setInAppPreferences(newPreferences);
+
+        try {
+            const { data } = await axios.put('/auth/profile', {
+                notificationPreferences: {
+                    email: emailPreferences,
+                    inApp: newPreferences
+                }
+            });
+            // Update local storage user data
+            const currentUser = JSON.parse(localStorage.getItem('user'));
+            localStorage.setItem('user', JSON.stringify({ ...currentUser, ...data }));
+            toast.success('In-app preference updated');
+        } catch (error) {
+            console.error('Failed to update preference', error);
+            toast.error('Failed to update preference');
+            // Revert state on error
+            setInAppPreferences(inAppPreferences);
         }
     };
 
@@ -246,7 +277,7 @@ const Settings = () => {
                             <div className="p-6 border-b border-gray-100 dark:border-gray-700 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-800/50">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-purple-500/10 rounded-lg text-purple-600 dark:text-purple-400">
-                                        <FaUser size={20} />
+                                        <FaBell size={20} />
                                     </div>
                                     <h2 className="text-xl font-bold text-gray-900 dark:text-white">Email Notifications</h2>
                                 </div>
@@ -315,6 +346,88 @@ const Settings = () => {
                                                 onChange={() => handleEmailPreferenceChange('deadlineReminder')}
                                             />
                                             <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 dark:peer-focus:ring-purple-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-purple-600"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* In-App Notifications */}
+                    <div className="lg:col-span-12">
+                        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+                            <div className="p-6 border-b border-gray-100 dark:border-gray-700 bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-gray-800 dark:to-gray-800/50">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-600 dark:text-indigo-400">
+                                        <FaBell size={20} />
+                                    </div>
+                                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">In-App Notifications</h2>
+                                </div>
+                            </div>
+
+                            <div className="p-8">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/30 rounded-xl">
+                                        <div>
+                                            <h3 className="font-semibold text-gray-900 dark:text-white">Task Assignments</h3>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">Get notified when you're assigned a task</p>
+                                        </div>
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className="sr-only peer"
+                                                checked={inAppPreferences.taskAssigned}
+                                                onChange={() => handleInAppPreferenceChange('taskAssigned')}
+                                            />
+                                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"></div>
+                                        </label>
+                                    </div>
+
+                                    <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/30 rounded-xl">
+                                        <div>
+                                            <h3 className="font-semibold text-gray-900 dark:text-white">Task Status Updates</h3>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">Get notified when a task is approved/rejected</p>
+                                        </div>
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className="sr-only peer"
+                                                checked={inAppPreferences.taskStatus}
+                                                onChange={() => handleInAppPreferenceChange('taskStatus')}
+                                            />
+                                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"></div>
+                                        </label>
+                                    </div>
+
+                                    <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/30 rounded-xl">
+                                        <div>
+                                            <h3 className="font-semibold text-gray-900 dark:text-white">Comments & Mentions</h3>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">Get notified when someone comments or mentions you</p>
+                                        </div>
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className="sr-only peer"
+                                                checked={inAppPreferences.comments}
+                                                onChange={() => handleInAppPreferenceChange('comments')}
+                                            />
+                                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"></div>
+                                        </label>
+                                    </div>
+
+                                    <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/30 rounded-xl">
+                                        <div>
+                                            <h3 className="font-semibold text-gray-900 dark:text-white">Deadline Reminders</h3>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">Get notified when a deadline is approaching</p>
+                                        </div>
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className="sr-only peer"
+                                                checked={inAppPreferences.deadlineReminder}
+                                                onChange={() => handleInAppPreferenceChange('deadlineReminder')}
+                                            />
+                                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"></div>
                                         </label>
                                     </div>
                                 </div>

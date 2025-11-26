@@ -33,6 +33,7 @@ router.post('/register', async (req, res) => {
                 _id: user._id,
                 name: user.name,
                 email: user.email,
+                notificationPreferences: user.notificationPreferences,
                 token: generateToken(user._id),
             });
         } else {
@@ -58,6 +59,7 @@ router.post('/login', async (req, res) => {
                 name: user.name,
                 email: user.email,
                 avatar: user.avatar,
+                notificationPreferences: user.notificationPreferences,
                 token: generateToken(user._id),
             });
         } else {
@@ -101,6 +103,7 @@ router.put('/profile', protect, async (req, res) => {
                 name: updatedUser.name,
                 email: updatedUser.email,
                 avatar: updatedUser.avatar,
+                notificationPreferences: updatedUser.notificationPreferences,
                 token: generateToken(updatedUser._id),
             });
         } else {

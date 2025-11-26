@@ -22,15 +22,15 @@ const userSchema = mongoose.Schema({
     notificationPreferences: {
         email: {
             taskAssigned: { type: Boolean, default: true },
-            deadlineReminder: { type: Boolean, default: true },
-            mention: { type: Boolean, default: true },
-            taskUpdated: { type: Boolean, default: false }
+            taskStatus: { type: Boolean, default: true },
+            comments: { type: Boolean, default: true },
+            deadlineReminder: { type: Boolean, default: true }
         },
         inApp: {
             taskAssigned: { type: Boolean, default: true },
-            deadlineReminder: { type: Boolean, default: true },
-            mention: { type: Boolean, default: true },
-            taskUpdated: { type: Boolean, default: true }
+            taskStatus: { type: Boolean, default: true },
+            comments: { type: Boolean, default: true },
+            deadlineReminder: { type: Boolean, default: true }
         }
     }
 }, {
